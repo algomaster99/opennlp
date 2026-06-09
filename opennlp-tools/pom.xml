@@ -143,6 +143,37 @@
 
   <profiles>
     <profile>
+      <id>tree-merge</id>
+      <activation>
+        <jdk>[21,)</jdk>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <!--
+                Drop the junit5-system-exit javaagent (bytecode instrumentation)
+                and exclude cmdline tests that call System.exit() directly.
+                forkCount=1 prevents multiple forked JVMs racing to write the
+                same AOTCacheOutput file.
+              -->
+              <forkCount>1</forkCount>
+              <argLine>-Xmx2048m -DOPENNLP_DOWNLOAD_HOME=${opennlp.download.home} --add-modules java.instrument --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -Xlog:aot+map=trace,aot+map+oops=trace,aot=warning:file=aot.map:none:filesize=0 -XX:AOTCacheOutput=${project.basedir}/cache.aot</argLine>
+              <excludes>
+                <exclude>**/stemmer/*</exclude>
+                <exclude>**/stemmer/snowball/*</exclude>
+                <exclude>**/*IT.java</exclude>
+                <exclude>**/cmdline/**</exclude>
+              </excludes>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <profile>
       <id>jmh</id>
       <dependencies>
         <dependency>
